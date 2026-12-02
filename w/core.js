@@ -103,6 +103,8 @@ const TS = (() => {
       ramadanIsha30: int(flags.ramadan_isha_30min) === 1,
       dhuhrBeforeAsr: int(row.dohr_before_asr_min) ?? lInt("ucDohrXminutesAsr") ?? 0,
       hijriFix: lInt("ucHijriDateFixer") ?? 0,
+      // DisplayOptions.fajrAsSubh: «الصبح» instead of «الفجر»; not chosen → on in Tunisia.
+      subh: (() => { const v = int(obj(row.tsalat_cycle)?.fajr_as_subh); return v != null ? v === 1 : (row.country || "TN").trim().toUpperCase() === "TN"; })(),
     };
   }
 
@@ -142,7 +144,8 @@ const TS = (() => {
     const at = (min) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, min);
     return P.map((p, i) => {
       const azan = at(m[i]);
-      const base = { key: p, i, ar: NAMES_AR[i], fr: NAMES_FR[i], azan, jumua: false };
+      const subh = p === "fajr" && cfg.subh;
+      const base = { key: p, i, ar: subh ? "الصبح" : NAMES_AR[i], fr: subh ? "Sobh" : NAMES_FR[i], azan, jumua: false };
       if (friday && p === "dhuhr" && cfg.jumua.held) {
         return Object.assign(base, { ar: "الجمعة", fr: "Joumou'a", jumua: true, iqama: azan,
           end: new Date(azan.getTime() + Math.max(1, cfg.jumua.after) * 60000), time2: cfg.jumua.time2 });
