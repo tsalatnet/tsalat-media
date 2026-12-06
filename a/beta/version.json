@@ -1,12 +1,12 @@
 {
- "versionName": "1.0-beta3",
- "versionCode": 12,
+ "versionName": "1.0-beta4",
+ "versionCode": 13,
  "date": "2026-12-06",
  "url": "https://github.com/tsalatnet/tsalat-media/releases/download/alarqam-beta/alarqam-beta.apk",
- "sha256": "3ecbbd4c14a9086957dc50220e5b0f544be0ccf5fd485b15447079d8b9e9d701",
- "size": 6198157,
+ "sha256": "519d7edc04639a3de0ebb3c296090af24866c93f411e6290d6c032a7c6bba2a7",
+ "size": 6198092,
  "notes": [
-  "صفحة «حول التطبيق»: تطوير يوسف فرج"
+  "اسم التطبيق تحت الأيقونة بالعربية: دار الأرقم"
  ],
  "minCode": 0
 }
