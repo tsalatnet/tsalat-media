@@ -1,0 +1,15 @@
+{
+ "versionName": "1.0-beta2",
+ "versionCode": 11,
+ "date": "2026-12-06",
+ "url": "https://github.com/tsalatnet/tsalat-media/releases/download/alarqam-beta/alarqam-beta.apk",
+ "sha256": "7f769342e026d029cc808b861983bed78e21004bad474aa9b68c87dce9aa3257",
+ "size": 6198159,
+ "notes": [
+  "أربعة قرّاء: الحصري والعربي الكثيري (قالون) للاستماع مع متابعة الآية، سعد الغامدي وأحمد العجمي (حفص) للمشي مع القرآن",
+  "جودة صوت أعلى لكل التلاوات",
+  "مشاركة التطبيق برمز QR",
+  "يُستأنف تحميل التلاوة وحده بعد انقطاع الشبكة"
+ ],
+ "minCode": 0
+}
