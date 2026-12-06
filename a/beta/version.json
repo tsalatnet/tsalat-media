@@ -1,12 +1,12 @@
 {
- "versionName": "1.0-beta5",
- "versionCode": 14,
+ "versionName": "1.0-beta6",
+ "versionCode": 15,
  "date": "2026-12-06",
  "url": "https://github.com/tsalatnet/tsalat-media/releases/download/alarqam-beta/alarqam-beta.apk",
- "sha256": "6bd6345e46962c073d7bf7ba3b5ed62622c5726ef52b601bca728b33e56da370",
- "size": 6244114,
+ "sha256": "ba22a43530a53351d163e0fdd39099c82036c4d56608022856ebe42d94091e09",
+ "size": 6244125,
  "notes": [
-  "التكرار: الآية أو السورة أو الحزب أو الجزء، في الاستماع وفي المشي مع القرآن\nتطبيقاتنا الأخرى: توقيت الصّلاة وختمة جماعية"
+  "إعدادات التكرار في نافذة الآية (ضغطة مطوّلة على الآية)، وتُحفظ آخر اختياراتك"
  ],
  "minCode": 0
 }
