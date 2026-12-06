@@ -1,12 +1,12 @@
 {
- "versionName": "1.0-beta4",
- "versionCode": 13,
+ "versionName": "1.0-beta5",
+ "versionCode": 14,
  "date": "2026-12-06",
  "url": "https://github.com/tsalatnet/tsalat-media/releases/download/alarqam-beta/alarqam-beta.apk",
- "sha256": "519d7edc04639a3de0ebb3c296090af24866c93f411e6290d6c032a7c6bba2a7",
- "size": 6198092,
+ "sha256": "6bd6345e46962c073d7bf7ba3b5ed62622c5726ef52b601bca728b33e56da370",
+ "size": 6244114,
  "notes": [
-  "اسم التطبيق تحت الأيقونة بالعربية: دار الأرقم"
+  "التكرار: الآية أو السورة أو الحزب أو الجزء، في الاستماع وفي المشي مع القرآن\nتطبيقاتنا الأخرى: توقيت الصّلاة وختمة جماعية"
  ],
  "minCode": 0
 }
