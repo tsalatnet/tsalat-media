@@ -89,6 +89,47 @@
   .free { position: absolute; top: -9mm; left: 50%; transform: translateX(-50%); background: var(--gold-l); color: var(--ink);
     padding: 1.6mm 7mm; border-radius: 10mm; font-weight: 700; font-size: 5mm; white-space: nowrap; box-shadow: 0 1mm 3mm rgba(0,0,0,.25); }
   .free .fr { font-size: 3.6mm; }
+  /* with a screen preview (m/ecran/<id>.jpg = a real phone capture of the app on this mosque, Prune background):
+     compact header, the phone on the left, the two QR cards stacked on the right (read first in Arabic) */
+  .shot .head { height: 64mm; padding-top: 4mm; }
+  .shot .arch { top: calc(64mm - 1px); }
+  .shot .plate { width: 25mm; height: 30.9mm; }
+  .shot .plate svg { width: 11mm; height: 11mm; margin-top: .6mm; }
+  .shot .plate .lat { font-size: 5.2mm; margin-top: 1mm; }
+  .shot .plate .rule { width: 14mm; margin: 1mm 0 .2mm; }
+  .shot .plate .ar { font-size: 3.6mm; }
+  .shot .mosque { font-size: 11mm; margin-top: 2.5mm; }
+  .shot .mosque.long { font-size: 8.8mm; }
+  .shot .city { font-size: 5.4mm; }
+  .shot .lead { margin: 16mm 12mm 0; }
+  .shot .lead .ar { font-size: 7.4mm; }
+  .shot .lead .fr { font-size: 3.9mm; }
+  .duo { display: flex; direction: ltr; gap: 7mm; margin: 4mm 12mm 0; align-items: flex-start; }
+  .phone { flex: none; width: 70mm; position: relative; }
+  .phone .body { padding: 2.2mm; border-radius: 9mm; background: linear-gradient(145deg, #3a2a40, #0d0410 55%, #2a1c30);
+    border: .5mm solid var(--gold); box-shadow: 0 2.5mm 7mm rgba(18,4,26,.45), inset 0 0 0 .4mm rgba(255,255,255,.08); }
+  .phone img { display: block; width: 100%; aspect-ratio: 1080 / 2340; border-radius: 7mm; object-fit: cover; }
+  .phone .cap { margin-top: 2.6mm; text-align: center; font-size: 4.4mm; color: var(--plum); font-weight: 700; line-height: 1.2; direction: rtl; }
+  .phone .cap .fr { display: block; font-size: 3mm; color: #6b5470; font-weight: 600; }
+  .cards { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5mm; }
+  .shot .card { margin: 0; }
+  .shot .android { flex-direction: column; align-items: stretch; gap: 0; padding: 4.5mm 6mm 4mm; margin: 0; }
+  .shot .android .top { display: flex; justify-content: center; align-items: center; gap: 3mm; direction: rtl; white-space: nowrap; }
+  .shot .badge { white-space: nowrap; font-size: 5.4mm; }
+  .shot .badge .fr { font-size: 3.3mm; }
+  .shot .android .qr { width: 50mm; height: 50mm; margin: 3mm auto 0; }
+  .shot .android .txt { flex: none; }
+  .shot .android .scan { margin-top: 2mm; text-align: center; font-size: 5.8mm; }
+  .shot .only { margin-top: 0; font-size: 4.2mm; }
+  .shot .only .fr { font-size: 3.1mm; }
+  .shot .points { margin-top: 2mm; }
+  .shot .points li { font-size: 4.3mm; margin: 1.1mm 0; }
+  .shot .points .fr { font-size: 3mm; }
+  .shot .iphone { padding: 3.5mm 5mm; gap: 5mm; margin: 0; }
+  .shot .iphone .qr { width: 28mm; height: 28mm; }
+  .shot .iphone .scan { font-size: 4.7mm; margin-top: 2mm; }
+  .shot .iphone .scan .fr { font-size: 3.1mm; }
+  .shot .iphone .scan .one { white-space: normal; }
 </style>
 </head>
 <body>
@@ -114,12 +155,48 @@
 
   function qr(url, mm, withLogo) {
     const q = TS.qrSvg(url, { level: withLogo ? "H" : "M", hole: withLogo ? 0.24 : 0, dark: "#1a0820" });
-    const cell = mm / q.size;
-    const mid = withLogo ? `<div class="mid" style="left:${q.h0 * cell + cell * .6}mm;top:${q.h0 * cell + cell * .6}mm;width:${q.hw * cell - cell * 1.2}mm;height:${q.hw * cell - cell * 1.2}mm">${TS.logo(Math.round((q.hw * cell) * 3.2))}</div>` : "";
+    // The logo plate in % of the QR's side: it stays centred on the hole whatever size the CSS gives the QR.
+    const pc = v => (v / q.size * 100).toFixed(3) + "%";
+    const mid = withLogo ? `<div class="mid" style="left:${pc(q.h0 + .6)};top:${pc(q.h0 + .6)};width:${pc(q.hw - 1.2)};height:${pc(q.hw - 1.2)}">${TS.logo(Math.round((q.hw / q.size * mm) * 3.2))}</div>` : "";
     return `<div class="qr">${q.svg}${mid}</div>`;
   }
   const name = c && c.name ? c.name : "";
   const arch = `<svg class="arch" viewBox="0 0 210 14" preserveAspectRatio="none"><path d="M0,0 H210 C150,0 125,13 105,13 C85,13 60,0 0,0 Z" fill="#12041a"/><path d="M0,0.3 C60,0.3 85,13.3 105,13.3 C125,13.3 150,0.3 210,0.3" fill="none" stroke="#E2BF74" stroke-width=".7"/></svg>`;
+
+  // A real capture of the app on this mosque (phone, Prune background), when there is one: the poster then shows it.
+  const given2 = window.TSALAT_POSTER || {};
+  const shotUrl = given2.shot || (id && !given2.id ? `ecran/${encodeURIComponent(id)}.jpg` : null);
+  const shot = shotUrl ? await new Promise(ok => { const i = new Image(); i.onload = () => ok(shotUrl); i.onerror = () => ok(null); i.src = shotUrl; }) : null;
+  if (shot) document.getElementById("page").classList.add("shot");
+
+  const androidCard = shot ? `
+    <div class="card android">
+      <div class="top"><span class="badge">أندرويد · <span class="fr">ANDROID</span></span>
+        <div class="only">لهواتف أندرويد · <span class="fr">Pour Android</span></div></div>
+      ${qr(androidUrl, 50, true)}
+      <div class="txt">
+        <div class="scan">امسح الرمز بكاميرا هاتفك<span class="fr">Scannez avec l'appareil photo</span></div>
+        <ul class="points">
+          <li>يفتح التطبيق مباشرة على مسجدنا<span class="fr">S'ouvre directement sur notre mosquée</span></li>
+          <li>الأذان بالصوت وتنبيه الإقامة<span class="fr">Azan sonore et alerte d'iqama</span></li>
+          <li>إعلانات المسجد والجمعة<span class="fr">Annonces et Joumou'a</span></li>
+        </ul>
+      </div>
+    </div>` : "";
+  const iphoneCard = shot ? `
+    <div class="card iphone">
+      ${qr(iphoneUrl, 30, false)}
+      <div class="txt">
+        <span class="badge ios">آيفون · <span class="fr">iPHONE</span></span>
+        <div class="scan">نسخة الويب لمواقيت مسجدنا<span class="fr one">Safari ⟶ « Sur l'écran d'accueil »</span></div>
+      </div>
+    </div>` : "";
+  const duo = shot ? `
+    <div class="duo">
+      <div class="phone"><div class="body"><img src="${esc(shot)}" alt=""></div>
+        <div class="cap">هكذا يظهر مسجدنا في التطبيق<span class="fr">Notre mosquée dans l'application</span></div></div>
+      <div class="cards">${androidCard}${iphoneCard}</div>
+    </div>` : "";
 
   document.getElementById("page").innerHTML = `
     <section class="head">
@@ -132,6 +209,7 @@
     <div class="lead"><div class="ar">${name ? "مواقيت الأذان والإقامة لمسجدنا… على هاتفك" : "مواقيت الأذان والإقامة… على هاتفك"}</div>
       <span class="fr">${name ? "Les horaires d'azan et d'iqama de notre mosquée… sur votre téléphone" : "Les horaires d'azan et d'iqama… sur votre téléphone"}</span></div>
 
+    ${shot ? duo : `
     <div class="card android">
       ${qr(androidUrl, 66, true)}
       <div class="txt">
@@ -153,6 +231,8 @@
         <div class="scan">نسخة الويب لمواقيت ${name ? "مسجدنا" : "مسجدك"}<span class="fr one">${name ? "horaires de notre mosquée" : "horaires de votre mosquée"} via Safari ⟶ « Sur l'écran d'accueil »</span></div>
       </div>
     </div>
+
+    `}
 
     <section class="foot">
       <div class="icons">
