@@ -1,7 +1,7 @@
 // ختمة جماعية — offline: the app shell is kept (refreshed in the background), and every mushaf page
 // once seen stays available without network. The server calls (Supabase) are never cached.
-const SHELL = "khatma-shell-11", PAGES = "khatma-mushaf-1";
-const FILES = ["./", "index.html", "styles.css?v=11", "strings.js?v=11", "core.js?v=11", "app.js?v=11", "qrcode.js?v=11", "personal.js?v=11", "icon-192.png", "icon-180.png"];
+const SHELL = "khatma-shell-12", PAGES = "khatma-mushaf-1";
+const FILES = ["./", "index.html", "styles.css?v=12", "strings.js?v=12", "core.js?v=12", "app.js?v=12", "qrcode.js?v=12", "personal.js?v=12", "icon-192.png", "icon-180.png"];
 
 self.addEventListener("install", (e) => { e.waitUntil(caches.open(SHELL).then((c) => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => {

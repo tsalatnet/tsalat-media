@@ -5,7 +5,7 @@ const API = "https://xecnhwgdymydmbhwzhaj.supabase.co/rest/v1/rpc/";
 const KEY = "sb_publishable_p7NtGN0uUUkRMRGcqu1Rxg_DQBCRUxV";
 const INVITE_URL = "https://tsalatnet.github.io/tsalat-media/k/?c=";
 const MUSHAF = "../mushaf/";   // 001.jpg … 604.jpg, dua1.jpg, dua2.jpg
-const VERSION = "1.11";
+const VERSION = "1.12";
 
 // ─── storage (localStorage can throw in private mode: the app then works for this visit only) ───
 const store = {
@@ -134,6 +134,7 @@ const desc = (arr, f = (x) => x) => [...arr].sort((a, b) => f(b) - f(a));   // m
 const member = (id) => st.ov && st.ov.members.find((m) => m.id === id);
 
 // ─── small views ───
+const bitCount = (bits) => (bits ? bits.split("").filter((c) => c === "1").length : 0);
 function memberName(id, name, bold = true) {
   return `<span class="mn"><span class="mnum">${LTR(id)}</span><span class="${bold ? "b" : ""}">${h(name || "—")}</span></span>`;
 }
@@ -243,7 +244,9 @@ function vReaderHome() {
       <button class="btn gold wide" data-a="open" data-x="${p.khatma_id}#${p.idx}" ${p.status === "done" ? "disabled" : ""}>${label}</button></div>`;
   }
   const missed = bitRanges(me.missed);
-  if (missed.length) out += `<div class="card hl"><h3>📌 ${t().missedTitle}</h3><p class="sm">${t().missedText(missed.reduce((a, r) => a + r[1] - r[0] + 1, 0))}</p>
+  const mN = missed.reduce((a, r) => a + r[1] - r[0] + 1, 0), tailN = bitCount(me.tail);   // 031: the last pages of a cycle, no fault of the reader
+  if (missed.length) out += `<div class="card hl"><h3>📌 ${t().missedTitle}</h3><p class="sm">${tailN && tailN >= mN ? t().missedTailText(mN) : t().missedText(mN)}</p>
+    ${tailN && tailN < mN ? `<p class="sm">${t().missedTailNote}</p>` : ""}
     ${missed.map((r) => `<div class="row sp mt"><div><b>${t().pagesShort} ${t().rng(r[0], r[1])}</b><p class="mut xs">${h(Mushaf.range(r[0], r[1], st.lang))}</p></div>
     ${btn(t().readThem, "catchup", r[0] + "-" + r[1], "tonal")}</div>`).join("")}</div>`;
   const cov = me.coverage, k = me.personal_khatmas;
@@ -290,7 +293,8 @@ function vCircles() {
   const ov = st.ov;
   return btn("＋  " + t().newCircle, "circle", "", "outline wide") + (ov.circles.length ? "" : `<div class="center col card"><div class="big">⭕</div><h2>${t().noCircles}</h2><p class="mut">${t().circleExplained}</p></div>`) +
     ov.circles.map((c) => `<div class="card tap" data-a="circle" data-x="${c.id}"><div class="row sp"><div><b>${h(c.name)}</b><p class="mut sm">${t().circleInfo(c.members.length, c.rounds)}</p>
-      ${c.members.length ? `<p class="gold-t xs">${t().cycle(c.rounds % c.members.length, c.members.length)}</p>` : ""}</div>
+      ${c.members.length ? `<p class="gold-t xs">${t().cycle(c.rounds % c.members.length, c.members.length)}</p>` : ""}
+      ${c.khatms !== undefined ? `<p class="${c.khatms ? "gold-t" : "mut"} xs">${t().circleKhatms(c.khatms, c.last_khatm ? h(c.last_khatm.name) : null, c.last_khatm ? date(c.last_khatm.at) : null)}</p>` : ""}</div>
       <div class="row">${btn("📊", "cstats", c.id, "text")}${c.active ? btn(t().runningLink, "khatma", c.active, "text") : btn(t().startLink, "create", c.id, "text")}</div></div>
       ${desc(c.members).map((id) => `<div class="mt">${memberName(id, member(id)?.name, false)}</div>`).join("")}</div>`).join("");
 }
@@ -354,7 +358,28 @@ function vCircleStats(id) {
     <div class="card"><b>${t().statsPerKhatma}</b>${bars}<p class="xs"><span class="dot" style="background:var(--ok)"></span> ${t().tileSelf} &nbsp; <span class="dot" style="background:var(--st)"></span> ${t().tileByAdmin} &nbsp; <span class="dot" style="background:#8A8F98"></span> ${t().tileGiven}</p></div>
     <div class="card"><b>${t().statsHours}</b><p class="mut xs">${t().statsPeak(peak)}</p>${hours}</div>
     <h4>${t().statsFollow(follow.length)}</h4>${follow.length ? follow.map(([m, r]) => `<div class="card"><div class="row sp">${memberName(m.id, m.name)}<span data-a="starsOf" data-x="${m.id}">${starsBar(m.stars)}</span></div>${r.map((x) => `<p class="xs why">• ${x}</p>`).join("")}</div>`).join("") : `<p class="mut sm">${t().statsFollowNone}</p>`}
+    ${vHonor(id)}
     <div class="card"><b>${t().statsStars}</b>${dist}${c.members.filter((m) => m.stars && m.stars.new).length ? `<p class="mut xs">${t().statsNewcomers(c.members.filter((m) => m.stars && m.stars.new).length)}</p>` : ""}</div></main>`;
+}
+// 🏆 honour board (1.22): khatma_circle_khatms, loaded with the statistics.
+function vHonor(id) {
+  const hn = st.honor && st.honor.id === id ? st.honor.data : null; if (!hn) return "";
+  const medal = (m, i) => !m.khatms ? "·" : ["🥇", "🥈", "🥉"][i] || "🌟";
+  return `<div class="card"><b>${t().honorTitle}</b><p class="mut xs">${t().honorText}</p>
+    ${hn.members.some((m) => m.khatms) ? "" : `<p class="sm">${t().honorNone}</p>`}
+    ${hn.members.map((m, i) => `<div class="row gap mt"><span style="width:30px;font-size:20px">${medal(m, i)}</span><div class="grow">${memberName(m.id, m.name, !!m.khatms)}
+      ${m.khatms ? `<p class="gold-t xs">${t().honorRow(m.khatms, m.last ? date(m.last) : null)}</p>` : ""}<p class="mut xs">${t().honorCycle(Math.floor((m.coverage * 100) / 604))}</p></div>
+      ${ring(m.coverage / 604, 34, "#D4AF37", "")}</div>`).join("")}
+    ${hn.events.length ? `<p class="b mt">${t().honorLatest}</p>` + hn.events.slice(0, 10).map((e) => `<p class="xs">🌟 ${h(e.name)} · ${t().khatmRow(e.n, date(e.at))}</p>`).join("") : ""}</div>`;
+}
+// «ختمتك رقم n» (1.22): full screen, once, the first time the app sees a completed cycle (khatma_me.khatm).
+function vKhatm(k) {
+  return `<div class="khatm"><div class="kstar">🌟</div><h2 class="kt">${t().khatmTitle}</h2><h1>${t().khatmNumber(k.n)}</h1>
+    ${k.at ? `<p class="o8">${t().khatmDate(date(k.at))}</p>` : ""}<p class="kb">${t().khatmBig(k.circle ? h(k.circle) : null)}</p>
+    ${k.circle && k.circle_khatms ? `<p class="kt b">${t().khatmCircle(k.circle_khatms, h(k.circle))}</p>` : ""}
+    <p class="o8">${t().khatmNext(k.n + 1)}</p><p class="kt">${t().khatmPrayer}</p>
+    <button class="btn gold wide" data-a="khatmSeen" data-x="${k.n}">${t().alhamdulillah}</button>
+    <button class="btn outline wide kshare" data-a="khatmShare" data-x="${k.n}">${t().khatmShare}</button></div>`;
 }
 function vMembers() {
   const ov = st.ov;
@@ -366,7 +391,7 @@ function vMembers() {
     <div class="row">${btn(t().refuse, "answer", r.id + ":0", "text red")}${btn(t().accept, "answer", r.id + ":1")}</div></div>`).join("");
   out += `<h4>${t().addByNumber}</h4><div class="row"><input id="addnum" inputmode="numeric" maxlength="5" placeholder="${t().number}">${btn(t().add, "addMember", "", "tonal")}</div>
     ${btn(t().sync, "syncAsk", "", "outline wide")}<h4>${t().membersCount(ov.members.length)}</h4>` + ov.members.map((m) => `<div class="card row gap">${ring(m.coverage / 604, 44, "var(--primary)", `<small>${Math.floor((m.coverage * 100) / 604)}</small>`)}
-    <div class="grow">${memberName(m.id, m.name)}${m.stars ? `<div data-a="starsOf" data-x="${m.id}">${starsBar(m.stars)}</div>` : ""}<p class="mut xs">${m.personal_khatmas ? "🌟 " + LTR(m.personal_khatmas) + " · " : ""}${m.busy ? t().inKhatma(m.busy) : t().free}</p></div>
+    <div class="grow">${memberName(m.id, m.name)}${m.stars ? `<div data-a="starsOf" data-x="${m.id}">${starsBar(m.stars)}</div>` : ""}<p class="mut xs">${m.personal_khatmas ? "🌟 " + LTR(m.personal_khatmas) + (m.last_khatm ? " (" + t().lastKhatm(date(m.last_khatm)) + ")" : "") + " · " : ""}${m.busy ? t().inKhatma(m.busy) : t().free}</p></div>
     ${m.id !== userId() && !m.busy ? `<button class="ic red" data-a="removeMember" data-x="${m.id}">✕</button>` : ""}</div>`).join("");
   return out;
 }
@@ -642,6 +667,7 @@ function render() {
   else if (st.phase === "offline") v = vOffline();
   else if (st.phase === "name") v = vName();
   else if (st.phase === "gate") v = vGate();
+  else if (st.phase === "home" && st.me && st.me.khatm && st.me.khatm.n > (st.khatmShown || 0)) v = vKhatm(st.me.khatm);
   else if (!sc) v = vHome();
   else v = { phone: () => vPhone(sc), settings: vSettings, about: vAbout, khatma: () => vKhatmaDetail(sc.id), circle: () => vCircleEdit(sc.id), create: vCreate, cstats: () => vCircleStats(sc.id) }[sc.s]();
   // Keep what the person is typing across re-renders.
@@ -698,6 +724,7 @@ const A = {
   catchupAsk() { const sc = topS(), [f, to] = sc.catchup;
     st.dialog = { title: t().catchupTitle, text: t().catchupConfirm(f, to), okLabel: t().yesFinished,
       ok: () => act(async () => { const r = await rpc("khatma_catchup", auth({ p_from: f, p_to: to })); sc.finished = true; await reload();
+        if (r.khatm && st.me.khatm) { closeReader(); st.stack.pop(); return; }   // the full screen «ختمتك رقم n» takes over
         st.dialog = { title: r.khatm ? t().khatmTitle : t().acceptedTitle, text: r.khatm ? t().khatmText : t().catchupSaved(r.pages), okLabel: t().alhamdulillah, cancel: false,
           ok: () => { closeReader(); st.stack.pop(); render(); } }; }) }; render(); },
   mushaf() { push({ s: "reader", key: "free", part: null, page: +store.get("page_free", 1) || 1 }); },
@@ -711,6 +738,7 @@ const A = {
         if (sc.rlog) { sc.rlog.done(); await sendReadLog(p, sc.rlog); }
         const args = auth({ p_khatma: p.khatma_id, p_idx: p.idx }); if (asked) args.p_paper = !!paper;
         const r = await rpc("khatma_part_done", args); if (sc.rlog) sc.rlog.clear(); sc.finished = true; await reload();
+        if (r.khatm && st.me.khatm) { closeReader(); st.stack.pop(); return; }   // the full screen «ختمتك رقم n» takes over
         st.dialog = { title: r.khatm ? t().khatmTitle : t().acceptedTitle, text: r.khatm ? t().khatmText : t().acceptedText, okLabel: t().alhamdulillah, cancel: false,
           ok: () => { closeReader(); st.stack.pop(); render(); } }; }) }; render(); },
   // admin
@@ -794,7 +822,11 @@ document.addEventListener("input", (e) => {
 document.addEventListener("input", (e) => { if (e.target.classList && e.target.classList.contains("phone")) phoneHint(e.target.id, false); });
 document.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target.id === "phone") A.setName(); if (e.key === "Enter" && e.target.id === "pphone") A.savePhoneOpen(topS().key);
   if (e.key === "Enter" && e.target.id === "name") document.getElementById("phone")?.focus(); if (e.key === "Enter" && e.target.id === "code") A.join(); });
+A.khatmSeen = (x) => { st.khatmShown = +x; render(); window.scrollTo(0, 0);
+  rpc("khatma_khatm_seen", auth({ p_n: +x })).then(reload).then(render).catch(() => {}); };
+A.khatmShare = () => { const k = st.me && st.me.khatm; if (k) share(t().khatmShareText(k.n, k.circle)); };
 A.cstats = (x) => { const id = +x; push({ s: "cstats", id });
+  rpc("khatma_circle_khatms", auth({ p_circle: id })).then((d) => { st.honor = { id, data: d }; render(); }).catch(() => {});
   rpc("khatma_circle_stats", auth({ p_circle: id })).then((d) => { st.cstats = { id, data: d }; render(); }).catch((e) => toast(errorText(e))); };
 // ★ tapped (members list or circle statistics): the detail of the criteria
 A.starsOf = (x) => { const id = +x, m = (st.cstats && st.cstats.data.members.find((q) => q.id === id)) || st.ov.members.find((q) => q.id === id);
