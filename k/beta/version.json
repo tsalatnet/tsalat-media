@@ -1,12 +1,13 @@
 {
- "versionName": "1.22",
- "versionCode": 24,
- "date": "2026-11-18",
+ "versionName": "1.23",
+ "versionCode": 25,
+ "date": "2026-12-23",
  "url": "https://github.com/tsalatnet/tsalat-media/releases/download/khatma-beta/khatma-beta.apk",
- "sha256": "4f1ef43298d688c50f88bce03d0d1186321bb739fb256de451b052b6d4ae4ad5",
- "size": 4208441,
+ "sha256": "6b6336addbad79ee477c2e4117a7396f2c4c203f0e72cdb3f9a1af263bf9506c",
+ "size": 4224826,
  "notes": [
-  "عوالم مستقلّة لكل مشرف · المطوّر يختار المجموعة"
+  "إذا فاتك يوم: نؤخّر الختم ويبقى وردك كما هو",
+  "تذكير هادئ بعد 3 أيام بلا قراءة، ودعوة للعودة بعد أسبوع"
  ],
  "minCode": 17,
  "minWeb": ""
