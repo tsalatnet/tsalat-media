@@ -1,13 +1,11 @@
 {
- "versionName": "1.21",
- "versionCode": 23,
- "date": "2026-11-17",
+ "versionName": "1.22",
+ "versionCode": 24,
+ "date": "2026-12-23",
  "url": "https://github.com/tsalatnet/tsalat-media/releases/download/khatma/khatma.apk",
- "sha256": "a4f43b57a3978e8a9083bb91f9b06779b0e35a25667cb2e0fb239db49b9b36e3",
- "size": 4208439,
- "notes": [
-  "إصلاح الإشعارات: إعادة تسجيل الهاتف لدى خدمة الإشعارات"
- ],
+ "sha256": "131494ee2b492f9ba9c4c8197b8c2201fb86acb7e83ef8ceba2097b41ac5ddc7",
+ "size": 4224825,
+ "notes": [],
  "minCode": 23,
  "minWeb": "1.11"
 }
