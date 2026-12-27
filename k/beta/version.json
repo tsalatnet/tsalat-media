@@ -1,13 +1,15 @@
 {
  "versionName": "1.23",
  "versionCode": 25,
- "date": "2026-12-23",
+ "date": "2026-12-27",
  "url": "https://github.com/tsalatnet/tsalat-media/releases/download/khatma-beta/khatma-beta.apk",
- "sha256": "6b6336addbad79ee477c2e4117a7396f2c4c203f0e72cdb3f9a1af263bf9506c",
- "size": 4224826,
+ "sha256": "92e1b8830de1df7b069e1896099770b78946c234290f9887e79ccfff02fa7ca6",
+ "size": 4224814,
  "notes": [
   "إذا فاتك يوم: نؤخّر الختم ويبقى وردك كما هو",
-  "تذكير هادئ بعد 3 أيام بلا قراءة، ودعوة للعودة بعد أسبوع"
+  "تذكير هادئ بعد 3 أيام بلا قراءة، ودعوة للعودة بعد أسبوع",
+  "سبب انتقال الورد إلى موضع آخر",
+  "المشرف: من يقترب من الختم، وموجة ختم الحلقة"
  ],
  "minCode": 17,
  "minWeb": ""
